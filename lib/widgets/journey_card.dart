@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 // Nhớ import trang chi tiết để Navigator có thể hoạt động
 import '../screens/post_detail_screen.dart';
+import '../screens/add_product_screen.dart';
 
 class JourneyCard extends StatelessWidget {
   final String title, location, date, mainImg, sideImg1, sideImg2;
   final int? remainingImages;
+  final String journeyId;
+
 
   const JourneyCard({
     super.key,
@@ -16,7 +19,9 @@ class JourneyCard extends StatelessWidget {
     required this.sideImg1,
     required this.sideImg2,
     this.remainingImages,
+    required this.journeyId,
   });
+
 
   @override
   Widget build(BuildContext context) {
@@ -105,10 +110,28 @@ class JourneyCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    const Icon(Icons.more_horiz, color: Colors.grey),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Add product',
+                      icon: const Icon(Icons.add_circle_outline, color: Colors.teal),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddProductScreen(journeyId: journeyId),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
+
                 const SizedBox(height: 4),
                 Row(
                   children: [

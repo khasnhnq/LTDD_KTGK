@@ -5,67 +5,42 @@ class ChangePasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double mobileWidth = 450;
-
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
-            children: [
-              _buildFakeStatusBar(),
-              _buildAppBar(context),
-
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 20),
-                      
-                      // Gọi các ô nhập liệu với thiết kế chữ đậm/to hơn
-                      _buildPasswordField("Current Password"),
-                      const SizedBox(height: 35),
-                      
-                      _buildPasswordField("New Password"),
-                      const SizedBox(height: 35),
-                      
-                      _buildPasswordField("Retype New Password"),
-                    ],
-                  ),
-                ),
+      body: Column(
+        children: [
+          _buildFakeStatusBar(),
+          _buildAppBar(context),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 20),
+                  _buildPasswordField("Current Password"),
+                  const SizedBox(height: 35),
+                  _buildPasswordField("New Password"),
+                  const SizedBox(height: 35),
+                  _buildPasswordField("Retype New Password"),
+                ],
               ),
-              
-              // Thanh bar iPhone
-              Container(
-                height: 5,
-                width: 140,
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Container(
+            height: 5,
+            width: 140,
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // Widget: Status Bar
   Widget _buildFakeStatusBar() {
     return Container(
       padding: const EdgeInsets.only(top: 12, left: 35, right: 25, bottom: 8),
@@ -87,7 +62,6 @@ class ChangePasswordScreen extends StatelessWidget {
     );
   }
 
-  // Widget: App Bar
   Widget _buildAppBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
@@ -100,16 +74,16 @@ class ChangePasswordScreen extends StatelessWidget {
           ),
           const Text(
             "Change Password",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800), // Tiêu đề trang to và đậm hơn
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text(
               "SAVE",
               style: TextStyle(
-                color: Color(0xFF00D1B2), 
-                fontWeight: FontWeight.w900, // Chữ SAVE cực đậm
-                fontSize: 17, // To hơn một chút
+                color: Color(0xFF00D1B2),
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
               ),
             ),
           ),
@@ -118,33 +92,33 @@ class ChangePasswordScreen extends StatelessWidget {
     );
   }
 
-  // --- HÀM ĐÃ SỬA: CHỮ ĐẬM VÀ TO HƠN ---
   Widget _buildPasswordField(String label) {
     return TextFormField(
       obscureText: true,
       initialValue: "••••••",
       cursorColor: const Color(0xFF00D1B2),
       style: const TextStyle(
-        fontSize: 20, // Tăng kích thước dấu chấm mật khẩu
-        fontWeight: FontWeight.bold, // Làm dấu chấm đậm hơn
-        letterSpacing: 3, // Khoảng cách giữa các dấu chấm rộng ra cho dễ nhìn
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 3,
       ),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-          color: Colors.black, 
-          fontSize: 18, // Tăng kích thước chữ tiêu đề ô nhập
-          fontWeight: FontWeight.w700, // Làm tiêu đề đậm (Bold)
+          color: Colors.black,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
         ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
         enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.black26, width: 1.5), // Đường gạch chân đậm hơn
+          borderSide: BorderSide(color: Colors.black26, width: 1.5),
         ),
         focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF00D1B2), width: 2.5), // Khi nhấn vào gạch chân sẽ rất rõ
+          borderSide: BorderSide(color: Color(0xFF00D1B2), width: 2.5),
         ),
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
       ),
     );
   }
 }
+

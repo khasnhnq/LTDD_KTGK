@@ -5,132 +5,87 @@ class PostDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double mobileWidth = 450;
-
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 1. ẢNH BÌA LỚN CÓ NÚT "X" VÀ STATUS BAR
-                      _buildCoverImage(context),
-
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // 2. THANH TƯƠNG TÁC ĐẦU BÀI
-                            _buildInteractionBar(),
-                            const SizedBox(height: 20),
-
-                            // 3. TIÊU ĐỀ CHÍNH
-                            const Text(
-                              "Title here: Lorem Ipsum is simply dummy text of the printing and typesetting industry",
-                              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, height: 1.3),
-                            ),
-                            const SizedBox(height: 15),
-
-                            // 4. THÔNG TIN TÁC GIẢ
-                            _buildAuthorInfo(),
-                            const SizedBox(height: 25),
-
-                            // 5. ĐOẠN VĂN BẢN MỞ ĐẦU
-                            _buildLongText(),
-                            const SizedBox(height: 20),
-
-                            // 6. TRÌNH PHÁT VIDEO
-                            _buildVideoPlaceholder(),
-                            const SizedBox(height: 30),
-
-                            // 7. PHẦN NỘI DUNG ĐAN XEN
-                            _buildSubHeader("Header here: Lorem Ipsum is simply dummy text of the printing and typesetting industry"),
-                            _buildLongText(),
-                            const SizedBox(height: 15),
-                            _buildSideBySideImages(), 
-                            const SizedBox(height: 15),
-                            _buildLongText(),
-                            const SizedBox(height: 15),
-                            
-                            const Text(
-                              "It was popularised in the 1960s with the release of Letraset sheets (Link)",
-                              style: TextStyle(color: Color(0xFF00D1B2), decoration: TextDecoration.underline),
-                            ),
-                            const SizedBox(height: 25),
-
-                            // --- KHÚC ĐÃ ĐỔI THỨ TỰ ---
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(15),
-                              child: Image.asset('assets/images/026.png', fit: BoxFit.cover, width: double.infinity),
-                            ),
-                            const SizedBox(height: 20),
-
-                            _buildHashtags(),
-                            const SizedBox(height: 15),
-                            
-                            _buildInteractionBar(), 
-                            const SizedBox(height: 30),
-
-                            // 9. PHẦN BÌNH LUẬN
-                            _buildCommentSection(),
-                            const SizedBox(height: 40),
-
-                            // 10. BÀI VIẾT LIÊN QUAN
-                            _buildRelatedPosts(),
-                            const SizedBox(height: 50),
-                          ],
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildCoverImage(context),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInteractionBar(),
+                        const SizedBox(height: 20),
+                        const Text(
+                          "Title here: Lorem Ipsum is simply dummy text of the printing and typesetting industry",
+                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, height: 1.3),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 15),
+                        _buildAuthorInfo(),
+                        const SizedBox(height: 25),
+                        _buildLongText(),
+                        const SizedBox(height: 20),
+                        _buildVideoPlaceholder(),
+                        const SizedBox(height: 30),
+                        _buildSubHeader("Header here: Lorem Ipsum is simply dummy text of the printing and typesetting industry"),
+                        _buildLongText(),
+                        const SizedBox(height: 15),
+                        _buildSideBySideImages(),
+                        const SizedBox(height: 15),
+                        _buildLongText(),
+                        const SizedBox(height: 15),
+                        const Text(
+                          "It was popularised in the 1960s with the release of Letraset sheets (Link)",
+                          style: TextStyle(color: Color(0xFF00D1B2), decoration: TextDecoration.underline),
+                        ),
+                        const SizedBox(height: 25),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(15),
+                          child: Image.asset('assets/images/026.png', fit: BoxFit.cover, width: double.infinity),
+                        ),
+                        const SizedBox(height: 20),
+                        _buildHashtags(),
+                        const SizedBox(height: 15),
+                        _buildInteractionBar(),
+                        const SizedBox(height: 30),
+                        _buildCommentSection(),
+                        const SizedBox(height: 40),
+                        _buildRelatedPosts(),
+                        const SizedBox(height: 50),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              
-              // Thanh bar iPhone dưới cùng
-              Container(
-                height: 5,
-                width: 140,
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Container(
+            height: 5,
+            width: 140,
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // --- CẬP NHẬT: THÊM STATUS BAR (Thời gian, Pin, Wifi...) ---
   Widget _buildCoverImage(BuildContext context) {
     return Stack(
       children: [
-        // Ảnh bìa
         ClipRRect(
           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
           child: Image.asset('assets/images/017.png', height: 300, width: double.infinity, fit: BoxFit.cover),
         ),
-
-        // THANH TRẠNG THÁI (9:41, Sóng, Wifi, Pin)
         Positioned(
           top: 12,
           left: 35,
@@ -138,10 +93,7 @@ class PostDetailScreen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
-              Text(
-                "9:41",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15),
-              ),
+              Text("9:41", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
               Row(
                 children: [
                   Icon(Icons.signal_cellular_alt, color: Colors.white, size: 18),
@@ -154,8 +106,6 @@ class PostDetailScreen extends StatelessWidget {
             ],
           ),
         ),
-
-        // NÚT ĐÓNG "X" (Đẩy xuống một chút để không đè Status Bar)
         Positioned(
           top: 50,
           left: 20,
@@ -172,20 +122,18 @@ class PostDetailScreen extends StatelessWidget {
     );
   }
 
-  // --- CÁC WIDGET THÀNH PHẦN GIỮ NGUYÊN ---
-
   Widget _buildInteractionBar() {
     return Row(
-      children: [
-        const Icon(Icons.favorite_border, color: Color(0xFF00D1B2), size: 28),
-        const SizedBox(width: 8),
-        const Text("Like 46", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-        const Spacer(),
-        const Icon(Icons.facebook, color: Colors.grey, size: 24), 
-        const SizedBox(width: 15),
-        const Icon(Icons.share, color: Colors.grey, size: 24), 
-        const SizedBox(width: 15),
-        const Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 24), 
+      children: const [
+        Icon(Icons.favorite_border, color: Color(0xFF00D1B2), size: 28),
+        SizedBox(width: 8),
+        Text("Like 46", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+        Spacer(),
+        Icon(Icons.facebook, color: Colors.grey, size: 24),
+        SizedBox(width: 15),
+        Icon(Icons.share, color: Colors.grey, size: 24),
+        SizedBox(width: 15),
+        Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 24),
       ],
     );
   }
@@ -231,7 +179,7 @@ class PostDetailScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           child: Image.asset('assets/images/019.png', height: 220, width: double.infinity, fit: BoxFit.cover),
         ),
-        const Icon(Icons.play_circle_fill, color: Color(0xFF00D1B2), size: 60), 
+        const Icon(Icons.play_circle_fill, color: Color(0xFF00D1B2), size: 60),
       ],
     );
   }
@@ -332,3 +280,4 @@ class PostDetailScreen extends StatelessWidget {
     );
   }
 }
+

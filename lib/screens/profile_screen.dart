@@ -1,112 +1,112 @@
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import '../providers/user_provider.dart';
+import '../models/user_model.dart';
 import '../widgets/journey_card.dart';
 import 'my_journeys_screen.dart';
 import 'my_photos_screen.dart';
-// 1. Thêm import trang Notifications
 import 'notifications_screen.dart';
-import 'settings_screen.dart'; 
+import 'settings_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const double mobileWidth = 450;
+    return Consumer<UserProvider>(
+      builder: (context, userProvider, child) {
+        if (userProvider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFECEFF1),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (userProvider.error != null) {
+          return Scaffold(
+            backgroundColor: Color(0xFFECEFF1),
+            body: Center(child: Text('Error: ${userProvider.error}')),
+          );
+        }
+        if (userProvider.currentUser == null) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFECEFF1),
+            body: Center(child: Text('No user data')),
+          );
+        }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFECEFF1),
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
-            children: [
-              _buildFakeStatusBar(), 
-
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeaderWithInfo(context), 
-                      
-                      const SizedBox(height: 20),
-                      
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
+        final user = userProvider.currentUser!;
+        return Scaffold(
+          backgroundColor: const Color(0xFFECEFF1),
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildFakeStatusBar(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeaderWithInfo(context, user),
+                        const SizedBox(height: 20),
+                        GestureDetector(
+                          onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (context) => const MyPhotosScreen()),
-                          );
-                        },
-                        child: _buildSectionTitle("My Photos"),
-                      ),
-                      
-                      _buildPhotoGrid(),
-                      
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
+                          ),
+                          child: _buildSectionTitle("My Photos"),
+                        ),
+                        _buildPhotoGrid(),
+                        GestureDetector(
+                          onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (context) => const MyJourneysScreen()),
-                          );
-                        },
-                        child: _buildSectionTitle("My Journeys"),
-                      ),
-                      const JourneyCard(
-                        title: "A memory in Danang",
-                        location: "Danang, Vietnam",
-                        date: "Jan 20, 2020",
-                        mainImg: 'assets/images/07.png',
-                        sideImg1: 'assets/images/08.png',
-                        sideImg2: 'assets/images/09.png',
-                      ),
-                      const JourneyCard(
-                        title: "Sapa in spring",
-                        location: "Sapa, Vietnam",
-                        date: "Mar 15, 2021",
-                        mainImg: 'assets/images/010.png',
-                        sideImg1: 'assets/images/011.png',
-                        sideImg2: 'assets/images/012.png',
-                      ),
-                      const SizedBox(height: 20),
-                    ],
+                          ),
+                          child: _buildSectionTitle("My Journeys"),
+                        ),
+                        JourneyCard(
+                          journeyId: 'journey_1',
+                          title: "A memory in Danang",
+                          location: "Danang, Vietnam",
+                          date: "Jan 20, 2020",
+                          mainImg: 'assets/images/07.png',
+                          sideImg1: 'assets/images/08.png',
+                          sideImg2: 'assets/images/09.png',
+                        ),
+                        JourneyCard(
+                          journeyId: 'journey_2',
+                          title: "Sapa in spring",
+                          location: "Sapa, Vietnam",
+                          date: "Mar 15, 2021",
+                          mainImg: 'assets/images/010.png',
+                          sideImg1: 'assets/images/011.png',
+                          sideImg2: 'assets/images/012.png',
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              // 2. Truyền context vào đây để Navigator hoạt động
-              _buildBottomBar(context), 
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // --- CÁC HÀM BỔ TRỢ ---
-
   Widget _buildFakeStatusBar() {
     return Container(
-      padding: const EdgeInsets.only(top: 12, left: 35, right: 20, bottom: 8),
-      child: Row(
+      padding: const EdgeInsets.only(top: 8, left: 35, right: 20, bottom: 8),
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             "9:41",
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           ),
           Row(
-            children: const [
+            children: [
               Icon(Icons.signal_cellular_alt, size: 18),
               SizedBox(width: 5),
               Icon(Icons.wifi, size: 18),
@@ -119,34 +119,52 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderWithInfo(BuildContext context) {
+  Widget _buildHeaderWithInfo(BuildContext context, UserModel user) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Image.asset(
-          'assets/images/01.png',
-          height: 180,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
+        user.coverImage.isNotEmpty 
+          ? Image.asset(
+              user.coverImage,
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Image.asset(
+                'assets/images/01.png',
+                height: 180,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            )
+          : Image.asset(
+              'assets/images/01.png',
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
         Positioned(
-          top: 15, 
-          right: 15, 
+          top: 15,
+          right: 15,
           child: GestureDetector(
-            onTap: () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen()));
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen())),
             child: const Icon(Icons.settings, color: Colors.white, size: 20),
           ),
         ),
-        const Positioned(bottom: 10, right: 15, child: Icon(Icons.camera_alt, color: Colors.white, size: 20)),
-        
         Positioned(
-          bottom: -45, 
+          bottom: 10,
+          right: 50,
+          child: GestureDetector(
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen())),
+            child: const Icon(Icons.edit, color: Colors.white, size: 24),
+          ),
+        ),
+        const Positioned(bottom: 10, right: 15, child: Icon(Icons.camera_alt, color: Colors.white, size: 20)),
+        Positioned(
+          bottom: -45,
           left: 20,
           right: 20,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end, 
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Stack(
                 clipBehavior: Clip.none,
@@ -155,9 +173,11 @@ class ProfileScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(3),
                     decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const CircleAvatar(
+                    child: CircleAvatar(
                       radius: 45,
-                      backgroundImage: AssetImage('assets/images/02.png'),
+                      backgroundImage: user.avatar.isNotEmpty 
+                          ? AssetImage(user.avatar) 
+                          : const AssetImage('assets/images/02.png'),
                     ),
                   ),
                   Positioned(
@@ -165,7 +185,7 @@ class ProfileScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: Colors.teal, 
+                        color: Colors.teal,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),
@@ -174,16 +194,29 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(width: 15), 
+              const SizedBox(width: 15),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10), 
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Text("Yoo Jin", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                      Text("yoojin@gmail.com", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    children: [
+                      Text(
+                        user.fullName,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        user.email,
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      if (user.bio.isNotEmpty)
+                        Text(
+                          user.bio,
+                          style: const TextStyle(fontSize: 12, color: Colors.black87),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                     ],
                   ),
                 ),
@@ -197,7 +230,7 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 10), 
+      padding: const EdgeInsets.fromLTRB(20, 60, 20, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -218,19 +251,19 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildPhotoGrid() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
           Row(
             children: [
               Expanded(child: _buildRoundedImage('assets/images/03.png', 110)),
-              const SizedBox(width: 5),
+              SizedBox(width: 5),
               Expanded(child: _buildRoundedImage('assets/images/04.png', 110)),
-              const SizedBox(width: 5),
+              SizedBox(width: 5),
               Expanded(child: _buildRoundedImage('assets/images/05.png', 110)),
             ],
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           _buildRoundedImage('assets/images/06.png', 150),
         ],
       ),
@@ -243,36 +276,5 @@ class ProfileScreen extends StatelessWidget {
       child: Image.asset(path, height: height, width: double.infinity, fit: BoxFit.cover),
     );
   }
-
-  // --- SỬA HÀM BOTTOM BAR ---
-  Widget _buildBottomBar(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: Colors.teal,
-      unselectedItemColor: Colors.grey,
-      currentIndex: 4, 
-      onTap: (index) {
-        // Nút Chuông là vị trí thứ 4 (index = 3)
-        if (index == 3) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const NotificationsScreen()),
-          );
-        }
-      },
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.explore_outlined), label: ''),
-        BottomNavigationBarItem(icon: Icon(Icons.location_on_outlined), label: ''),
-        BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: ''),
-        BottomNavigationBarItem(
-          icon: Badge(
-            label: Text("2"), // Hiện số 2 thông báo như hình mẫu
-            child: Icon(Icons.notifications_none),
-          ),
-          label: 'Notifications',
-        ),
-        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-      ],
-    );
-  }
 }
+

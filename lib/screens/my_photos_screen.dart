@@ -1,71 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/photo_provider.dart';
+import '../providers/user_provider.dart';
+import 'add_photos_screen.dart';
 
-// Nhớ import trang AddPhotosScreen vào đây
-import 'add_photos_screen.dart'; 
-
-class MyPhotosScreen extends StatelessWidget {
+class MyPhotosScreen extends StatefulWidget {
   const MyPhotosScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const double mobileWidth = 450;
+  State<MyPhotosScreen> createState() => _MyPhotosScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
+class _MyPhotosScreenState extends State<MyPhotosScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userProvider = context.read<UserProvider>();
+      final photoProvider = context.read<PhotoProvider>();
+      final userId = userProvider.currentUser?.id;
+      if (userId != null) {
+        photoProvider.loadUserPhotos(userId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<UserProvider, PhotoProvider>(
+      builder: (context, userProvider, photoProvider, child) {
+        final userId = userProvider.currentUser?.id;
+        if (userProvider.currentUser == null || photoProvider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Colors.white,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
             children: [
               _buildFakeStatusBar(),
               _buildAppBar(context),
-
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Column(
-                    children: [
-                      // --- HÀNG 1: 3 Ô (Truyền context vào hàm Add Photo) ---
-                      Row(
-                        children: [
-                          Expanded(child: _buildAddPhotoButton(context)), 
-                          const SizedBox(width: 5),
-                          Expanded(child: _buildImageItem('assets/images/03.png')),
-                          const SizedBox(width: 5),
-                          Expanded(child: _buildImageItem('assets/images/04.png')),
-                        ],
+                child: photoProvider.error != null 
+                  ? Center(child: Text('Error: ${photoProvider.error}'))
+                  : photoProvider.photos.isEmpty 
+                    ? const Center(child: Text('No photos yet\nTap Add Photos to upload'))
+                    : GridView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 5,
+                          mainAxisSpacing: 5,
+                          childAspectRatio: 1,
+                        ),
+                        itemCount: photoProvider.photos.length + 1, // +1 for add button
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return _buildAddPhotoButton(context);
+                          }
+                          final photo = photoProvider.photos[index - 1];
+                          return _buildImageItem(photo.path);
+                        },
                       ),
-                      const SizedBox(height: 5),
-
-                      _buildImageItem('assets/images/06.png', height: 200),
-                      
-                      const SizedBox(height: 5),
-
-                      Row(
-                        children: [
-                          Expanded(child: _buildImageItem('assets/images/05.png')),
-                          const SizedBox(width: 5),
-                          Expanded(child: _buildImageItem('assets/images/03.png')),
-                          const SizedBox(width: 5),
-                          Expanded(child: _buildImageItem('assets/images/04.png')),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
               ),
-              
               Container(
                 height: 5,
                 width: 140,
@@ -77,12 +76,11 @@ class MyPhotosScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // --- HÀM ĐÃ SỬA ĐỂ CHUYỂN TRANG ---
   Widget _buildAddPhotoButton(BuildContext context) {
     return GestureDetector(
       onTap: () {
@@ -91,36 +89,32 @@ class MyPhotosScreen extends StatelessWidget {
           MaterialPageRoute(builder: (context) => const AddPhotosScreen()),
         );
       },
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFF00D1B2).withOpacity(0.5), width: 1),
-            borderRadius: BorderRadius.circular(2),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.add, color: Color(0xFF00D1B2), size: 35),
-              SizedBox(height: 5),
-              Text(
-                "Add Photos", 
-                style: TextStyle(color: Color(0xFF00D1B2), fontSize: 10, fontWeight: FontWeight.bold)
-              ),
-            ],
-          ),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFF00D1B2).withOpacity(0.5), width: 1),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: const Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add, color: Color(0xFF00D1B2), size: 35),
+            SizedBox(height: 5),
+            Text(
+              "Add Photos",
+              style: TextStyle(color: Color(0xFF00D1B2), fontSize: 10, fontWeight: FontWeight.bold)
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // Các hàm _buildFakeStatusBar, _buildAppBar, _buildImageItem giữ nguyên như code cũ của bạn
   Widget _buildFakeStatusBar() {
     return Container(
       padding: const EdgeInsets.only(top: 12, left: 35, right: 25, bottom: 8),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
+        children: [
           Text("9:41", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           Row(
             children: [
@@ -161,15 +155,16 @@ class MyPhotosScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImageItem(String path, {double? height}) {
+  Widget _buildImageItem(String path) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(2),
       child: Image.asset(
         path,
-        height: height,
         fit: BoxFit.cover,
         width: double.infinity,
+        height: double.infinity,
       ),
     );
   }
 }
+

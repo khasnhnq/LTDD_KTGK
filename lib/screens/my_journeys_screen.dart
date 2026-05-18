@@ -1,72 +1,81 @@
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import '../providers/journey_provider.dart';
+import '../providers/user_provider.dart';
 import '../widgets/journey_card.dart';
-// Import trang Add Journey để thực hiện chuyển cảnh
-import 'add_journey_screen.dart'; 
+import 'add_journey_screen.dart';
 
-class MyJourneysScreen extends StatelessWidget {
+class MyJourneysScreen extends StatefulWidget {
   const MyJourneysScreen({super.key});
 
   @override
+  State<MyJourneysScreen> createState() => _MyJourneysScreenState();
+}
+
+class _MyJourneysScreenState extends State<MyJourneysScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userProvider = context.read<UserProvider>();
+      final journeyProvider = context.read<JourneyProvider>();
+      final userId = userProvider.currentUser?.id;
+      if (userId != null) {
+        journeyProvider.loadUserJourneys(userId);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const double mobileWidth = 450;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
+    return Consumer2<UserProvider, JourneyProvider>(
+      builder: (context, userProvider, journeyProvider, child) {
+        final userId = userProvider.currentUser?.id;
+        if (userProvider.currentUser == null || journeyProvider.isLoading) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF5F5F5),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return Scaffold(
+          backgroundColor: const Color(0xFFF5F5F5),
+          body: Column(
             children: [
-              // 1. THANH TRẠNG THÁI (9:41)
               _buildFakeStatusBar(),
-
-              // 2. APP BAR (Nút quay lại và Tiêu đề)
               _buildAppBar(context),
-
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      // 3. NÚT ADD JOURNEY (Nhấn để chuyển sang AddJourneyScreen)
-                      _buildAddJourneyButton(context),
-
-                      // 4. DANH SÁCH CÁC KỶ NIỆM
-                      const JourneyCard(
-                        title: "A memory in Danang",
-                        location: "Danang, Vietnam",
-                        date: "Jan 20, 2020",
-                        mainImg: 'assets/images/07.png',
-                        sideImg1: 'assets/images/08.png',
-                        sideImg2: 'assets/images/09.png',
+                child: journeyProvider.error != null 
+                  ? Center(child: Text('Error: ${journeyProvider.error}'))
+                  : journeyProvider.userJourneys.isEmpty 
+                    ? const Center(child: Text('No journeys yet\nTap Add Journey to create'))
+                    : RefreshIndicator(
+                        onRefresh: () async {
+                          if (userId != null) {
+                            await journeyProvider.loadUserJourneys(userId);
+                          }
+                        },
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                          itemCount: journeyProvider.userJourneys.length,
+                          itemBuilder: (context, index) {
+                            final journey = journeyProvider.userJourneys[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 15),
+                              child: JourneyCard(
+                                journeyId: journey.id,
+                                title: journey.title,
+                                location: journey.location,
+                                date: journey.date.toString().substring(0, 10),
+                                mainImg: journey.mainImg,
+                                sideImg1: journey.sideImg1,
+                                sideImg2: journey.sideImg2,
+                                remainingImages: journey.remainingImages,
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                      
-                      const JourneyCard(
-                        title: "Sapa in spring",
-                        location: "Sapa, Vietnam",
-                        date: "Jan 20, 2020",
-                        mainImg: 'assets/images/010.png',
-                        sideImg1: 'assets/images/011.png', 
-                        sideImg2: 'assets/images/012.png',
-                        remainingImages: 6, // Hiển thị số +6 trên ảnh
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
               ),
-
-              // Thanh điều hướng iPhone dưới cùng
               Container(
                 height: 5,
                 width: 140,
@@ -78,12 +87,11 @@ class MyJourneysScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // Widget: Nút Add Journey với viền xanh Mint đặc trưng
   Widget _buildAddJourneyButton(BuildContext context) {
     return GestureDetector(
       onTap: () {
@@ -101,9 +109,9 @@ class MyJourneysScreen extends StatelessWidget {
             border: Border.all(color: const Color(0xFF00D1B2), width: 1.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Row(
+          child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
+            children: [
               Icon(Icons.add, color: Color(0xFF00D1B2), size: 28),
               SizedBox(width: 8),
               Text(
@@ -121,13 +129,12 @@ class MyJourneysScreen extends StatelessWidget {
     );
   }
 
-  // Widget: Giả lập thanh trạng thái iOS
   Widget _buildFakeStatusBar() {
     return Container(
       padding: const EdgeInsets.only(top: 12, left: 35, right: 25, bottom: 8),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
+        children: [
           Text("9:41", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           Row(
             children: [
@@ -143,7 +150,6 @@ class MyJourneysScreen extends StatelessWidget {
     );
   }
 
-  // Widget: Thanh tiêu đề với nút quay lại to đậm
   Widget _buildAppBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -156,7 +162,7 @@ class MyJourneysScreen extends StatelessWidget {
           const Expanded(
             child: Center(
               child: Padding(
-                padding: EdgeInsets.only(right: 48), // Bù trừ cho nút Back để text nằm chính giữa
+                padding: EdgeInsets.only(right: 48),
                 child: Text(
                   "My Journeys",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
@@ -169,3 +175,4 @@ class MyJourneysScreen extends StatelessWidget {
     );
   }
 }
+

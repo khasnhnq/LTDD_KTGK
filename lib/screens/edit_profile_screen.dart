@@ -1,62 +1,119 @@
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:image/image.dart' as img;
+import '../providers/user_provider.dart';
+import '../providers/photo_provider.dart';
+import '../models/user_model.dart';
 import 'change_password_screen.dart';
 
-class EditProfileScreen extends StatelessWidget {
+class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const double mobileWidth = 450;
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  late TextEditingController _firstNameController;
+  late TextEditingController _lastNameController;
+  late TextEditingController _emailController;
+  late TextEditingController _bioController;
+  late ImagePicker _picker;
+
+  @override
+  void initState() {
+    super.initState();
+    _picker = ImagePicker();
+    _firstNameController = TextEditingController();
+    _lastNameController = TextEditingController();
+    _emailController = TextEditingController();
+    _bioController = TextEditingController();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userProvider = context.read<UserProvider>();
+      final user = userProvider.currentUser;
+      if (user != null) {
+        _firstNameController.text = user.firstName;
+        _lastNameController.text = user.lastName;
+        _emailController.text = user.email;
+        _bioController.text = user.bio;
+      } else {
+        Navigator.pop(context);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _emailController.dispose();
+    _bioController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveProfile() async {
+    final userProvider = context.read<UserProvider>();
+    final success = await userProvider.updateProfile(
+      firstName: _firstNameController.text.trim(),
+      lastName: _lastNameController.text.trim(),
+      email: _emailController.text.trim(),
+      bio: _bioController.text.trim(),
+    );
+    if (success) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully!')),
+        );
+        Navigator.pop(context);
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update profile')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<UserProvider>(
+      builder: (context, userProvider, child) {
+        if (userProvider.currentUser == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
             children: [
               _buildFakeStatusBar(),
               _buildAppBar(context),
-
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 30),
                   child: Column(
                     children: [
                       const SizedBox(height: 25),
-                      
-                      _buildEditableAvatar(),
-
+                      _buildEditableAvatar(userProvider.currentUser!),
                       const SizedBox(height: 45),
-
-                      // Hàng nhập tên: Chữ đậm và to
                       Row(
                         children: [
-                          Expanded(child: _buildTextField("First Name", "Yoo")),
+                          Expanded(child: _buildTextField("First Name", _firstNameController)),
                           const SizedBox(width: 20),
-                          Expanded(child: _buildTextField("Last Name", "Jin")),
+                          Expanded(child: _buildTextField("Last Name", _lastNameController)),
                         ],
                       ),
-
                       const SizedBox(height: 35),
-
-                      // Trường Password: Dấu chấm to và đậm
-                      _buildTextField("Password", "••••••", isPassword: true),
-
+                      _buildTextField("Email", _emailController),
                       const SizedBox(height: 20),
-
-                      // Nút Change Password: Đậm nét hơn
+                      _buildTextField("Bio", _bioController, maxLines: 3),
+                      const SizedBox(height: 20),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
@@ -69,9 +126,9 @@ class EditProfileScreen extends StatelessWidget {
                           child: const Text(
                             "Change Password",
                             style: TextStyle(
-                              color: Color(0xFF00D1B2), 
-                              fontWeight: FontWeight.w900, // Cực đậm
-                              fontSize: 16, // To hơn một chút
+                              color: Color(0xFF00D1B2),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16,
                             ),
                           ),
                         ),
@@ -80,8 +137,6 @@ class EditProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              
-              // Thanh bar iPhone
               Container(
                 height: 5,
                 width: 140,
@@ -93,18 +148,17 @@ class EditProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // Widget: Status Bar
   Widget _buildFakeStatusBar() {
     return Container(
       padding: const EdgeInsets.only(top: 12, left: 35, right: 25, bottom: 8),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
+        children: [
           Text("9:41", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           Row(
             children: [
@@ -120,7 +174,6 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 
-  // Widget: App Bar (Sửa chữ Edit Profile và SAVE đậm hơn)
   Widget _buildAppBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
@@ -136,12 +189,12 @@ class EditProfileScreen extends StatelessWidget {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: _saveProfile,
             child: const Text(
               "SAVE",
               style: TextStyle(
-                color: Color(0xFF00D1B2), 
-                fontWeight: FontWeight.w900, 
+                color: Color(0xFF00D1B2),
+                fontWeight: FontWeight.w900,
                 fontSize: 17
               ),
             ),
@@ -151,47 +204,99 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 
-  // Widget: Avatar
-  Widget _buildEditableAvatar() {
+  Future<void> _pickAvatarImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null && mounted) {
+      try {
+        // Fix EXIF orientation
+        final file = File(image.path);
+        final bytes = await file.readAsBytes();
+        final decoded = img.decodeImage(bytes);
+        if (decoded != null) {
+        final fixed = img.copyRotate(decoded!, angle: 0); // Fix orientation for tilted images
+          final fixedBytes = img.encodePng(fixed);
+          final fixedPath = image.path.replaceAll(RegExp(r'\.\w+$'), '_fixed.png');
+          await File(fixedPath).writeAsBytes(fixedBytes);
+          
+          // Upload fixed image
+          final photoProvider = context.read<PhotoProvider>();
+          final userProvider = context.read<UserProvider>();
+          final photo = await photoProvider.uploadPhoto(fixedPath);
+          if (photo != null) {
+            await userProvider.updateProfile(avatar: photo.path);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Avatar updated! (Fixed orientation)')),
+              );
+            }
+          }
+          // Clean up
+          await File(fixedPath).delete();
+        } else {
+          // Fallback to original
+          final photoProvider = context.read<PhotoProvider>();
+          final userProvider = context.read<UserProvider>();
+          final photo = await photoProvider.uploadPhoto(image.path);
+          if (photo != null) {
+            await userProvider.updateProfile(avatar: photo.path);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Avatar updated!')),
+              );
+            }
+          }
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  Widget _buildEditableAvatar(UserModel user) {
     return Stack(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 60,
-          backgroundImage: AssetImage('assets/images/02.png'),
+          backgroundImage: AssetImage(user.avatar.isNotEmpty ? user.avatar : 'assets/images/02.png'),
         ),
         Positioned(
           right: 0,
           top: 5,
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: const Color(0xFF00D1B2),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+          child: GestureDetector(
+            onTap: _pickAvatarImage,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00D1B2),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
             ),
-            child: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
           ),
         ),
       ],
     );
   }
 
-  // --- HÀM ĐÃ SỬA: CHỮ ĐẬM VÀ TO HƠN CHO TRANG EDIT ---
-  Widget _buildTextField(String label, String initialValue, {bool isPassword = false}) {
+  Widget _buildTextField(String label, TextEditingController controller, {int maxLines = 1}) {
     return TextFormField(
-      initialValue: initialValue,
-      obscureText: isPassword,
+      controller: controller,
+      maxLines: maxLines,
       cursorColor: const Color(0xFF00D1B2),
-      style: TextStyle(
-        fontSize: 18, // Nội dung nhập to hơn
-        fontWeight: FontWeight.w600, // Nội dung đậm vừa phải
-        letterSpacing: isPassword ? 3 : 0, // Dấu chấm mật khẩu thưa ra
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
       ),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-          color: Colors.black, 
-          fontSize: 18, // Tên trường (First Name, Last Name...) to và đậm
+          color: Colors.black,
+          fontSize: 18,
           fontWeight: FontWeight.w800,
         ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -206,3 +311,6 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 }
+
+
+

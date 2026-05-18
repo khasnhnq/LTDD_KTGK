@@ -1,136 +1,122 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/notification_provider.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const double mobileWidth = 450;
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
 
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<NotificationProvider>().loadNotifications();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Container(
-          width: mobileWidth,
-          height: MediaQuery.of(context).size.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 20,
-              )
-            ],
-          ),
-          child: Column(
-            children: [
-              // 1. HEADER (Ảnh nền Cầu Rồng + Tiêu đề Notifications trắng)
-              _buildHeader(context),
-
-              // 2. DANH SÁCH THÔNG BÁO
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero, // Sát lên phần header
-                  children: [
-                    _buildNotificationItem(
-                      avatar: 'assets/images/014.png', // Tạm dùng avatar có sẵn
-                      statusIcon: Icons.location_on,
-                      badgeColor: Colors.lightGreen,
-                      content: "Tuan Tran accepted your request for the trip in Danang, Vietnam on Jan 20, 2020",
-                      time: "Jan 16",
-                    ),
-                    _buildNotificationItem(
-                      avatar: 'assets/images/015.png',
-                      statusIcon: Icons.assignment,
-                      badgeColor: Colors.orange,
-                      content: "Emmy sent you an offer for the trip in Ho Chi Minh, Vietnam on Feb 12, 2020",
-                      time: "Jan 16",
-                    ),
-                    _buildNotificationItem(
-                      isSystem: true, // Thông báo từ hệ thống (chữ b)
-                      statusIcon: Icons.edit,
-                      badgeColor: Colors.blue,
-                      content: "Thanks! Your trip in Danang, Vietnam on Jan 20, 2020 has been finished. Please leave a review for the guide Tuan Tran.",
-                      time: "Jan 24",
-                      showButton: true,
-                    ),
-                  ],
-                ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(context),
+            Expanded(
+              child: Consumer<NotificationProvider>(
+                builder: (context, provider, child) {
+                  if (provider.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: provider.notifications.length,
+                    itemBuilder: (context, index) {
+                      final notif = provider.notifications[index];
+                      return _buildNotificationItem(
+                        avatar: notif.avatar,
+                        statusIcon: notif.statusIcon,
+                        badgeColor: notif.badgeColor,
+                        content: notif.content,
+                        time: notif.time,
+                        isSystem: notif.isSystem,
+                        showButton: notif.showButton,
+                      );
+                    },
+                  );
+                },
               ),
-
-              // 3. THANH ĐIỀU HƯỚNG DƯỚI CÙNG (Sáng ở nút số 4)
-              _buildBottomBar(context),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // Widget: Header Stack chuẩn mẫu thiết kế
   Widget _buildHeader(BuildContext context) {
-    return Stack(
-      children: [
-        // Ảnh nền Cầu Rồng
-        Image.asset(
-          'assets/images/013.png', 
-          height: 200,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
-        // Lớp phủ tối nhẹ để chữ trắng nổi bật
-        Container(
-          height: 200,
-          width: double.infinity,
-          color: Colors.black.withOpacity(0.2),
-        ),
-        // Status Bar giả lập (Chữ trắng trên nền ảnh)
-        const Positioned(
-          top: 12, left: 35, right: 25,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("9:41", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-              Row(
-                children: [
-                  Icon(Icons.signal_cellular_alt, color: Colors.white, size: 18),
-                  SizedBox(width: 5),
-                  Icon(Icons.wifi, color: Colors.white, size: 18),
-                  SizedBox(width: 5),
-                  Icon(Icons.battery_full, color: Colors.white, size: 20),
-                ],
-              )
-            ],
+    return SizedBox(
+      height: 200,
+      child: Stack(
+        children: [
+          Image.asset(
+            'assets/images/013.png',
+            height: 200,
+            width: double.infinity,
+            fit: BoxFit.cover,
           ),
-        ),
-        // Nút Tìm kiếm Search
-        Positioned(
-          top: 60,
-          right: 20,
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
-            child: const Icon(Icons.search, color: Colors.white, size: 22),
+          Container(
+            height: 200,
+            width: double.infinity,
+            color: Colors.black.withOpacity(0.2),
           ),
-        ),
-        // Tiêu đề Notifications to và đậm
-        const Positioned(
-          bottom: 25,
-          left: 20,
-          child: Text(
-            "Notifications",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 35, // Chữ rất to
-              fontWeight: FontWeight.w900, // Rất đậm
+          const Positioned(
+            top: 12, left: 35, right: 25,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("9:41", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                Row(
+                  children: [
+                    Icon(Icons.signal_cellular_alt, color: Colors.white, size: 18),
+                    SizedBox(width: 5),
+                    Icon(Icons.wifi, color: Colors.white, size: 18),
+                    SizedBox(width: 5),
+                    Icon(Icons.battery_full, color: Colors.white, size: 20),
+                  ],
+                )
+              ],
             ),
           ),
-        ),
-      ],
+          Positioned(
+            top: 60,
+            right: 20,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
+              child: const Icon(Icons.search, color: Colors.white, size: 22),
+            ),
+          ),
+          const Positioned(
+            bottom: 25,
+            left: 20,
+            child: Text(
+              "Notifications",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 35,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // Widget: Từng dòng thông báo có Badge đè lên Avatar
   Widget _buildNotificationItem({
     String? avatar,
     required IconData statusIcon,
@@ -148,15 +134,14 @@ class NotificationsScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Avatar + Badge Icon góc dưới phải
           Stack(
             children: [
               CircleAvatar(
                 radius: 28,
                 backgroundColor: isSystem ? const Color(0xFF00D1B2) : Colors.grey[200],
                 backgroundImage: avatar != null ? AssetImage(avatar) : null,
-                child: isSystem 
-                  ? const Text("b", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)) 
+                child: isSystem
+                  ? const Text("b", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold))
                   : null,
               ),
               Positioned(
@@ -165,8 +150,8 @@ class NotificationsScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: badgeColor, 
-                    shape: BoxShape.circle, 
+                    color: badgeColor,
+                    shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2)
                   ),
                   child: Icon(statusIcon, color: Colors.white, size: 12),
@@ -175,13 +160,12 @@ class NotificationsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 15),
-          // Nội dung text
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  content, 
+                  content,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.4)
                 ),
                 const SizedBox(height: 5),
@@ -205,30 +189,5 @@ class NotificationsScreen extends StatelessWidget {
       ),
     );
   }
-
-  // Widget: Bottom Bar sáng ở nút Thông báo (số 4)
-  Widget _buildBottomBar(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: Colors.teal,
-      unselectedItemColor: Colors.grey,
-      currentIndex: 3, // Nút thứ 4 (index 3) được chọn
-      onTap: (index) {
-        if (index == 4) Navigator.pop(context); // Nhấn nút số 5 để về Profile
-      },
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.explore_outlined), label: ''),
-        BottomNavigationBarItem(icon: Icon(Icons.location_on_outlined), label: ''),
-        BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: ''),
-        BottomNavigationBarItem(
-          icon: Badge(
-            label: Text("2"), // Badge đỏ số 2
-            child: Icon(Icons.notifications),
-          ),
-          label: 'Notifications',
-        ),
-        BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: ''),
-      ],
-    );
-  }
 }
+
